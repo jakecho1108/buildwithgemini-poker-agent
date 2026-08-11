@@ -1,0 +1,38 @@
+================================================================================
+TEXAS HOLD'EM POKER STRATEGY & ODDS GROUNDING GUIDE
+================================================================================
+
+1. HAND RANKINGS (HIGHEST TO LOWEST)
+- Royal Flush: A, K, Q, J, 10 all of the same suit.
+- Straight Flush: Five suited cards in sequential order (e.g., 9s 8s 7s 6s 5s).
+- Four of a Kind (Quads): Four cards of equal rank (e.g., K-K-K-K-2).
+- Full House (Boat): Three of a kind plus a pair (e.g., J-J-J-8-8).
+- Flush: Five cards of the same suit, not in sequence (e.g., As Js 8s 4s 2s).
+- Straight: Five cards in sequential order across any suits (e.g., 10-9-8-7-6).
+- Three of a Kind (Set / Trips): Three cards of equal rank.
+- Two Pair: Two distinct pairs (e.g., A-A and 9-9).
+- One Pair: Two cards of equal rank (e.g., Q-Q).
+- High Card: No pair or combination; ranked by highest card.
+
+2. POT ODDS AND OUTS (RULE OF 4 AND 2)
+- Outs: Unseen cards remaining in the deck that will improve a hand to a probable winning hand.
+  * Flush Draw (4 of suit on flop): 9 outs -> ~36% equity on flop (9 x 4), ~18% equity on turn (9 x 2).
+  * Open-Ended Straight Draw (OESD): 8 outs -> ~32% equity on flop, ~16% on turn.
+  * Gutshot Straight Draw (Inside Straight): 4 outs -> ~16% equity on flop, ~8% on turn.
+  * Flush Draw + Gutshot: 12 outs -> ~48% equity on flop.
+  * Overcards (e.g., A-K vs Pair of 10s on J-8-2 board): 6 outs -> ~24% equity on flop.
+- Pot Odds Formula:
+  Pot Odds % = (Amount to Call) / (Current Pot + Amount to Call)
+  Example: Pot is $100, opponent bets $50. Call amount is $50.
+  Pot Odds % = $50 / ($100 + $50) = $50 / $150 = 33.3%.
+  Rule: If your Win Equity % > Pot Odds %, the call has Positive Expected Value (+EV).
+
+3. POSITIONAL ADVANTAGE AND BANKROLL STRATEGY
+- Position Order: Button (BTN) -> Small Blind (SB) -> Big Blind (BB) -> Under the Gun (UTG) -> Cutoff (CO).
+- In Position (BTN / CO): Act last post-flop. You control the pot size, check back for free cards, or value bet effectively.
+- Out of Position (SB / BB): Act first post-flop. Play tighter ranges and exercise caution against aggressive raises.
+- Bankroll Management (SPR - Stack-to-Pot Ratio):
+  * SPR = Effective Stack / Pot Size.
+  * Low SPR (< 3): Commit easily with top pair or overpairs.
+  * Medium SPR (3 - 6): Be cautious with single pairs; target sets or strong flush draws.
+  * High SPR (> 7): Deep stack play where implied odds favor speculative hands (suited connectors, pocket pairs).

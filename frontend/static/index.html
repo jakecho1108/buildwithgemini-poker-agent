@@ -1,0 +1,1198 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Texas Hold'em Situational Habit Trainer & Coach</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;700;800;900&family=Material+Symbols+Outlined">
+<style>
+  :root {
+    --bg-dark: #0f172a;
+    --card-bg: #1e293b;
+    --gold: #f59e0b;
+    --accent: #3b82f6;
+    --red: #ef4444;
+    --green: #10b981;
+    --purple: #8b5cf6;
+    --text-light: #f8fafc;
+    --text-muted: #94a3b8;
+    --border: #334155;
+  }
+  * { box-sizing: border-box; font-family: 'Outfit', system-ui, sans-serif; }
+  body {
+    margin: 0;
+    background: var(--bg-dark);
+    color: var(--text-light);
+    height: 100vh;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
+
+  /* --- Navigation --- */
+  nav {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 0.7rem 1.5rem;
+    background: #090d16;
+    border-bottom: 1px solid var(--border);
+    z-index: 10;
+  }
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    font-size: 1.3rem;
+    font-weight: 800;
+    color: var(--gold);
+    cursor: pointer;
+  }
+  .nav-right {
+    display: flex;
+    align-items: center;
+    gap: 0.8rem;
+  }
+  .btn-nav-icon {
+    background: #1e293b;
+    border: 1px solid var(--border);
+    color: var(--text-light);
+    padding: 0.45rem 0.9rem;
+    border-radius: 20px;
+    font-weight: 600;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+    font-size: 0.9rem;
+  }
+  .btn-nav-icon:hover { border-color: var(--gold); color: var(--gold); }
+
+  /* --- View Screens --- */
+  .screen { display: none; height: calc(100vh - 58px); width: 100%; overflow-y: auto; }
+  .screen.active { display: flex; }
+
+  /* --- Screen 1: Start Screen --- */
+  #start-screen {
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    text-align: center;
+    background: radial-gradient(circle at center, #1e293b 0%, #090d16 100%);
+    padding: 2rem;
+  }
+  .poker-badge { font-size: 4.5rem; margin-bottom: 1rem; }
+  .hero-title {
+    font-size: 2.8rem; font-weight: 800; margin: 0 0 0.5rem 0;
+    background: linear-gradient(135deg, #f59e0b 0%, #fbbf24 50%, #fef08a 100%);
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+  }
+  .hero-subtitle { font-size: 1.15rem; color: var(--text-muted); max-width: 600px; margin-bottom: 2rem; }
+  .btn-start-trainer {
+    background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+    color: #fff; font-size: 1.25rem; font-weight: 800; padding: 1rem 2.5rem;
+    border: none; border-radius: 30px; cursor: pointer;
+    box-shadow: 0 4px 20px rgba(16, 185, 129, 0.4);
+    display: flex; align-items: center; gap: 0.6rem;
+  }
+
+  /* --- Screen 2: Game Options --- */
+  #options-screen { flex-direction: column; align-items: center; background: #0b1120; padding: 2rem 1rem; }
+  .options-container {
+    max-width: 650px; width: 100%; background: #1e293b; border: 1px solid var(--border);
+    border-radius: 20px; padding: 2rem;
+  }
+  .options-title { font-size: 1.7rem; font-weight: 800; color: var(--gold); margin-bottom: 0.4rem; display: flex; align-items: center; gap: 0.5rem; }
+  .option-group { margin-bottom: 1.4rem; }
+  .option-label { font-size: 0.85rem; font-weight: 700; color: var(--text-light); margin-bottom: 0.5rem; display: block; text-transform: uppercase; }
+  .chip-options { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+  .chip-btn {
+    background: #0f172a; border: 1px solid var(--border); color: var(--text-muted);
+    padding: 0.55rem 1rem; border-radius: 10px; font-weight: 600; font-size: 0.9rem; cursor: pointer;
+  }
+  .chip-btn.selected { background: var(--gold); color: #000; border-color: var(--gold); font-weight: 700; }
+  .btn-launch {
+    width: 100%; background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+    color: #fff; font-size: 1.15rem; font-weight: 800; padding: 0.9rem;
+    border: none; border-radius: 12px; cursor: pointer; margin-top: 1rem;
+    display: flex; justify-content: center; align-items: center; gap: 0.5rem;
+  }
+
+  /* --- Screen 3: Interactive Situational Arena --- */
+  #trainer-screen { flex-direction: column; flex: 1; height: calc(100vh - 58px); overflow: hidden; }
+
+  /* --- TOP-DOWN GRAPHIC POKER TABLE --- */
+  .poker-arena-header {
+    background: #06111e;
+    border-bottom: 2px solid var(--border);
+    padding: 0.8rem 1rem 2rem 1rem;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    position: relative;
+  }
+  
+  .table-meta-bar {
+    display: flex; justify-content: space-between; width: 100%; max-width: 850px;
+    font-size: 0.85rem; font-weight: 700; color: #e2e8f0; margin-bottom: 0.8rem;
+  }
+
+  /* Opponent Action Banner */
+  .opp-action-banner {
+    background: rgba(239, 68, 68, 0.2);
+    border: 1px solid var(--red);
+    color: #fca5a5;
+    padding: 0.25rem 0.9rem;
+    border-radius: 12px;
+    font-weight: 800;
+    font-size: 0.82rem;
+    margin-bottom: 0.4rem;
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+  }
+
+  /* Oval Graphic Table */
+  .poker-table-oval {
+    width: 92%;
+    max-width: 660px;
+    height: 195px;
+    background: radial-gradient(ellipse at center, #065f46 0%, #022c22 100%);
+    border: 10px solid #78350f;
+    border-radius: 100px;
+    box-shadow: inset 0 0 25px rgba(0,0,0,0.8), 0 8px 25px rgba(0,0,0,0.6);
+    position: relative;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    margin: 0.6rem 0 1.2rem 0;
+  }
+
+  /* Center Pot & Board */
+  .table-center-pot {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.3rem;
+  }
+  .pot-badge {
+    background: rgba(0,0,0,0.75); border: 1.5px solid var(--gold); color: var(--gold);
+    padding: 0.2rem 0.8rem; border-radius: 12px; font-weight: 800; font-size: 0.85rem;
+  }
+
+  .cards-row { display: flex; gap: 0.35rem; min-height: 56px; align-items: center; }
+
+  /* --- Compact Clean Seats --- */
+  .poker-seat {
+    position: absolute;
+    display: flex;
+    z-index: 5;
+  }
+
+  /* Hero Seat Layout: Bankroll NEXT TO Hole Cards */
+  .seat-hero {
+    bottom: -32px; left: 50%; transform: translateX(-50%);
+    flex-direction: row; align-items: center; gap: 0.6rem;
+  }
+  .hero-meta-side {
+    display: flex; flex-direction: column; gap: 0.2rem; align-items: flex-end;
+  }
+
+  /* Opponent Seat Layout */
+  .seat-opp-top {
+    top: -28px; left: 50%; transform: translateX(-50%);
+    flex-direction: row; align-items: center; gap: 0.6rem;
+  }
+
+  /* 6-Max Additional Chairs */
+  .seat-sb { bottom: 12px; left: -10px; flex-direction: column; }
+  .seat-bb { top: 12px; left: -10px; flex-direction: column; }
+  .seat-co { top: 12px; right: -10px; flex-direction: column; }
+  .seat-btn { bottom: 12px; right: -10px; flex-direction: column; }
+
+  .seat-info {
+    background: rgba(15, 23, 42, 0.95); border: 1px solid var(--border);
+    border-radius: 8px; padding: 0.22rem 0.6rem; font-size: 0.78rem;
+    font-weight: 800; text-align: center; color: var(--text-light);
+    box-shadow: 0 4px 10px rgba(0,0,0,0.5); white-space: nowrap;
+  }
+  .seat-bet-chip {
+    background: var(--gold); color: #000; padding: 0.12rem 0.5rem;
+    border-radius: 8px; font-weight: 800; font-size: 0.72rem;
+    box-shadow: 0 2px 5px rgba(0,0,0,0.4); white-space: nowrap;
+  }
+
+  /* --- High-Contrast Visual Cards --- */
+  .poker-card-ui {
+    width: 40px;
+    height: 56px;
+    background: #ffffff;
+    border-radius: 6px;
+    border: 1.5px solid #cbd5e1;
+    box-shadow: 0 3px 6px rgba(0,0,0,0.4);
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    padding: 0.15rem 0.25rem;
+    font-family: 'Outfit', sans-serif;
+    font-weight: 900;
+    line-height: 1;
+    user-select: none;
+    animation: popIn 0.2s ease-out;
+  }
+  @keyframes popIn { 0% { transform: scale(0.85); opacity: 0; } 100% { transform: scale(1); opacity: 1; } }
+
+  .poker-card-ui.red { color: #dc2626; }
+  .poker-card-ui.black { color: #020617; }
+  .card-top { font-size: 0.8rem; display: flex; flex-direction: column; align-items: flex-start; }
+  .card-top-rank { font-size: 0.8rem; }
+  .card-top-suit { font-size: 0.65rem; margin-top: -2px; }
+  .card-center-suit { font-size: 1.15rem; align-self: center; margin-top: -4px; }
+
+  /* Inline cards inside chat & summary */
+  .inline-card {
+    display: inline-flex;
+    align-items: center;
+    gap: 3px;
+    background: #ffffff;
+    border-radius: 6px;
+    padding: 3px 8px;
+    font-weight: 900;
+    font-size: 1rem;
+    border: 2px solid #94a3b8;
+    box-shadow: 0 2px 6px rgba(0,0,0,0.3);
+    margin: 0 3px;
+    vertical-align: middle;
+  }
+  .inline-card.red { color: #e11d48; }
+  .inline-card.black { color: #0f172a; }
+
+  #log {
+    flex: 1; overflow-y: auto; padding: 1rem; max-width: 850px; width: 100%; margin: 0 auto;
+    display: flex; flex-direction: column; gap: 0.8rem;
+  }
+  .msg { display: flex; flex-direction: column; }
+  .msg.user { align-items: flex-end; }
+  .msg.agent { align-items: flex-start; }
+  .bubble {
+    display: inline-block; padding: 0.75rem 1.1rem; border-radius: 14px; background: var(--card-bg);
+    border: 1px solid var(--border); max-width: 85%; white-space: pre-wrap; line-height: 1.45; font-size: 0.95rem;
+  }
+  .msg.user .bubble { background: var(--accent); color: #fff; border: none; border-bottom-right-radius: 4px; }
+  .msg.agent .bubble { border-bottom-left-radius: 4px; }
+
+  .trainer-control-panel {
+    background: #090d16; border-top: 1px solid var(--border); padding: 0.8rem 1rem;
+    display: flex; flex-direction: column; gap: 0.6rem; max-width: 850px; width: 100%; margin: 0 auto;
+  }
+  .action-row { display: flex; gap: 0.6rem; overflow-x: auto; }
+  .btn-act {
+    flex: 1; padding: 0.7rem 1rem; border-radius: 10px; font-weight: 800; font-size: 0.95rem;
+    cursor: pointer; border: none; display: flex; align-items: center; justify-content: center; gap: 0.4rem; white-space: nowrap;
+    transition: all 0.2s ease;
+  }
+  .btn-act:disabled { opacity: 0.4; cursor: not-allowed; filter: grayscale(1); }
+
+  .btn-fold { background: var(--red); color: #fff; }
+  .btn-call { background: var(--green); color: #fff; }
+  .btn-raise { background: var(--gold); color: #000; }
+  .btn-next { background: var(--purple); color: #fff; }
+
+  .tool-row { display: flex; gap: 0.5rem; overflow-x: auto; }
+  .btn-tool {
+    background: #1e293b; border: 1px solid var(--border); color: var(--text-light);
+    padding: 0.4rem 0.8rem; border-radius: 8px; font-weight: 600; font-size: 0.85rem; cursor: pointer; white-space: nowrap;
+  }
+  .btn-tool:hover { border-color: var(--gold); color: var(--gold); }
+
+  /* --- Screen 4: Session Summary --- */
+  #summary-screen { flex-direction: column; align-items: center; background: #0b1120; padding: 2rem 1rem; }
+  .summary-container { max-width: 800px; width: 100%; background: #1e293b; border: 1px solid var(--border); border-radius: 20px; padding: 2rem; }
+  .summary-title { font-size: 2rem; font-weight: 800; color: var(--gold); margin-bottom: 0.5rem; display: flex; align-items: center; gap: 0.6rem; }
+  .stats-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 1rem; margin: 1.5rem 0; }
+  .stat-card { background: #0f172a; border: 1px solid var(--border); border-radius: 12px; padding: 1rem; text-align: center; }
+  .stat-val { font-size: 1.8rem; font-weight: 800; color: var(--green); margin-top: 0.2rem; }
+  .stat-lbl { font-size: 0.8rem; color: var(--text-muted); font-weight: 600; text-transform: uppercase; }
+
+  .history-list { display: flex; flex-direction: column; gap: 0.8rem; margin-top: 1rem; }
+  .history-item { background: #0f172a; border: 1px solid var(--border); border-radius: 10px; padding: 1rem; display: flex; flex-direction: column; gap: 0.4rem; }
+  .history-header { display: flex; justify-content: space-between; font-weight: 800; font-size: 0.95rem; }
+  .history-action { font-size: 0.95rem; font-weight: 800; }
+  .history-action.fold { color: var(--red); }
+  .history-action.call { color: var(--green); }
+  .history-action.raise { color: var(--gold); }
+
+  /* --- Modals --- */
+  .modal-overlay {
+    position: fixed; top: 0; left: 0; width: 100vw; height: 100vh;
+    background: rgba(0,0,0,0.75); backdrop-filter: blur(5px); display: none; justify-content: center; align-items: center; z-index: 100;
+  }
+  .modal-overlay.active { display: flex; }
+  .modal-card { background: #1e293b; border: 1px solid var(--border); border-radius: 20px; width: 90%; max-width: 480px; padding: 1.5rem; }
+  .modal-header { display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid var(--border); padding-bottom: 0.8rem; margin-bottom: 1rem; }
+  .modal-title { font-size: 1.3rem; font-weight: 700; color: var(--gold); }
+  .btn-close { background: none; border: none; color: var(--text-muted); font-size: 1.5rem; cursor: pointer; }
+  .field-group { margin-bottom: 1rem; display: flex; flex-direction: column; gap: 0.3rem; }
+  .field-label { font-size: 0.85rem; font-weight: 600; color: var(--text-muted); }
+  .field-input { padding: 0.6rem 0.8rem; background: #0f172a; border: 1px solid var(--border); border-radius: 8px; color: #fff; font-size: 0.95rem; }
+  .btn-modal-act { width: 100%; padding: 0.8rem; font-weight: 700; border: none; border-radius: 10px; cursor: pointer; margin-top: 0.5rem; }
+  .btn-gold { background: var(--gold); color: #000; }
+  .btn-red { background: var(--red); color: #fff; }
+</style>
+</head>
+<body>
+
+<!-- Top Navigation -->
+<nav>
+  <div class="brand" onclick="goToScreen('start-screen')">
+    <span>♠️</span> Texas Hold'em Habit Trainer
+  </div>
+  <div class="nav-right">
+    <button class="btn-nav-icon" onclick="openSettings()">
+      <span class="material-symbols-outlined">settings</span>
+      <span>Settings</span>
+    </button>
+    <button class="btn-nav-icon" onclick="openProfile()">
+      <span class="material-symbols-outlined">person</span>
+      <span id="nav-player-name">Player</span>
+    </button>
+  </div>
+</nav>
+
+<!-- Screen 1: Start Screen -->
+<div id="start-screen" class="screen active">
+  <div class="poker-badge">🎰</div>
+  <h1 class="hero-title">Poker Habit & Pattern Trainer</h1>
+  <p class="hero-subtitle">
+    Test your decision habits under targeted positional scenarios with top-down visual poker table graphics, chip bets, and cards.
+  </p>
+  <button class="btn-start-trainer" onclick="goToScreen('options-screen')">
+    <span>Start Scenario Session</span>
+    <span class="material-symbols-outlined">arrow_forward</span>
+  </button>
+</div>
+
+<!-- Screen 2: Game Options -->
+<div id="options-screen" class="screen">
+  <div class="options-container">
+    <div class="options-title">
+      <span class="material-symbols-outlined">tune</span>
+      Practice Scenario Setup
+    </div>
+    <p style="color:var(--text-muted); font-size:0.9rem; margin-bottom:1.5rem;">
+      Configure the targeted situational scenarios you want thrown at you during this session.
+    </p>
+
+    <!-- Position Focus -->
+    <div class="option-group">
+      <label class="option-label">Positional Focus</label>
+      <div class="chip-options" id="pos-chips">
+        <button class="chip-btn selected" onclick="selectChip('pos', 'button', this)">Button (BTN)</button>
+        <button class="chip-btn" onclick="selectChip('pos', 'small_blind', this)">Small Blind (SB)</button>
+        <button class="chip-btn" onclick="selectChip('pos', 'big_blind', this)">Big Blind (BB)</button>
+        <button class="chip-btn" onclick="selectChip('pos', 'cut_off', this)">Cutoff (CO)</button>
+        <button class="chip-btn" onclick="selectChip('pos', 'under_the_gun', this)">UTG</button>
+      </div>
+    </div>
+
+    <!-- Target Street -->
+    <div class="option-group">
+      <label class="option-label">Street Scenario</label>
+      <div class="chip-options" id="street-chips">
+        <button class="chip-btn" onclick="selectChip('street', 'preflop', this)">Preflop Decisions</button>
+        <button class="chip-btn selected" onclick="selectChip('street', 'flop', this)">Flop Play</button>
+        <button class="chip-btn" onclick="selectChip('street', 'turn', this)">Turn Decisions</button>
+        <button class="chip-btn" onclick="selectChip('street', 'river', this)">River Decisions</button>
+      </div>
+    </div>
+
+    <!-- Format & Stack -->
+    <div class="option-group">
+      <label class="option-label">Table Format & Stack</label>
+      <div class="chip-options" id="seats-chips">
+        <button class="chip-btn selected" onclick="selectChip('seats', '2', this)">Heads-Up (2 Seats)</button>
+        <button class="chip-btn" onclick="selectChip('seats', '6', this)">6-Max (6 Seats)</button>
+      </div>
+    </div>
+
+    <div class="option-group">
+      <label class="option-label">Bankroll Stack Size</label>
+      <div class="chip-options" id="bankroll-chips">
+        <button class="chip-btn" onclick="selectChip('bankroll', '500', this)">$500 Short Stack</button>
+        <button class="chip-btn selected" onclick="selectChip('bankroll', '1500', this)">$1,500 Medium Stack</button>
+        <button class="chip-btn" onclick="selectChip('bankroll', '5000', this)">$5,000 Deep Stack</button>
+      </div>
+    </div>
+
+    <button class="btn-launch" onclick="launchTrainerSession()">
+      <span>Start Practice</span>
+      <span class="material-symbols-outlined">play_circle</span>
+    </button>
+  </div>
+</div>
+
+<!-- Screen 3: Interactive Situational Arena -->
+<div id="trainer-screen" class="screen">
+  <!-- TOP-DOWN GRAPHIC POKER TABLE -->
+  <div class="poker-arena-header">
+    <div class="table-meta-bar">
+      <div>Position: <span id="st-pos" style="color:var(--gold);">BTN</span> | Street: <span id="st-street" style="color:var(--gold);">FLOP</span></div>
+      <div>Tested: <span id="st-count" style="color:var(--gold);">Situation #1</span></div>
+      <button class="btn-nav-icon" style="padding:0.2rem 0.6rem; font-size:0.8rem;" onclick="quitSessionAndShowSummary()">Quit & View Summary</button>
+    </div>
+
+    <!-- Opponent Action Banner -->
+    <div id="opp-action-banner" class="opp-action-banner">
+      <span class="material-symbols-outlined" style="font-size:1.1rem;">warning</span>
+      <span id="opp-action-text">Opponent Action: Bet $80</span>
+    </div>
+
+    <!-- Oval Table Graphic -->
+    <div class="poker-table-oval">
+      <!-- Center Pot & Board Cards -->
+      <div class="table-center-pot">
+        <div class="pot-badge">💰 Pot: $<span id="tbl-pot-val">200</span></div>
+        <div id="board-cards-container" class="cards-row"></div>
+      </div>
+
+      <!-- Seat 1: Hero (Bottom - Bankroll NEXT TO Hole Cards) -->
+      <div class="poker-seat seat-hero">
+        <div class="hero-meta-side">
+          <div class="seat-info"><span id="hero-name-lbl">You</span>: $<span id="hero-stack-lbl">1,400</span></div>
+          <div class="seat-bet-chip">🪙 Bet: $<span id="hero-bet-lbl">100</span></div>
+        </div>
+        <div id="hole-cards-container" class="cards-row"></div>
+      </div>
+
+      <!-- Seat 2: Opponent / Villain (Top) -->
+      <div class="poker-seat seat-opp-top">
+        <div class="seat-info">Opponent: $<span id="opp-stack-lbl">1,400</span></div>
+        <div class="seat-bet-chip">🪙 Bet: $<span id="opp-bet-lbl">100</span></div>
+      </div>
+
+      <!-- 6-Max Additional Chairs -->
+      <div class="poker-seat seat-sb" id="seat-sb-box" style="display:none;">
+        <div class="seat-info">SB: $1,500</div>
+        <div class="seat-bet-chip">🪙 $10</div>
+      </div>
+      <div class="poker-seat seat-bb" id="seat-bb-box" style="display:none;">
+        <div class="seat-info">BB: $1,500</div>
+        <div class="seat-bet-chip">🪙 $20</div>
+      </div>
+      <div class="poker-seat seat-co" id="seat-co-box" style="display:none;">
+        <div class="seat-info">CO: $1,500</div>
+      </div>
+      <div class="poker-seat seat-btn" id="seat-btn-box" style="display:none;">
+        <div class="seat-info">BTN: $1,500</div>
+      </div>
+    </div>
+  </div>
+
+  <div id="log"></div>
+
+  <!-- Player Decision & Tool Panel -->
+  <div class="trainer-control-panel">
+    <!-- Situation Decision Actions -->
+    <div class="action-row">
+      <button class="btn-act btn-fold" id="btn-fold" onclick="takeTrainerAction('Fold')">❌ Fold</button>
+      <button class="btn-act btn-call" id="btn-call" onclick="takeTrainerAction('Call')">🤝 Check / Call</button>
+      <button class="btn-act btn-raise" id="btn-raise" onclick="takeTrainerAction('Raise / Bet 3x')">🚀 Raise / Bet 3x</button>
+      <!-- Next Scenario Button starts DISABLED until current question is answered -->
+      <button class="btn-act btn-next" id="btn-next-sc" onclick="nextSituation()" disabled>🎲 Next Scenario</button>
+    </div>
+
+    <!-- Analysis Tools Row -->
+    <div class="tool-row">
+      <button class="btn-tool" onclick="queryTool('odds')">🧮 Equity & Odds</button>
+      <button class="btn-tool" onclick="queryTool('strategy')">📚 Strategy Tip</button>
+    </div>
+
+    <form id="form" style="display:flex; gap:0.5rem;">
+      <input id="input" style="flex:1; padding:0.6rem 0.9rem; background:#1e293b; border:1px solid var(--border); border-radius:8px; color:#fff;" placeholder="Ask your coach for advice…" autocomplete="off">
+      <button style="padding:0.6rem 1rem; border:none; border-radius:8px; background:var(--accent); color:#fff; font-weight:700; cursor:pointer;">Send</button>
+    </form>
+  </div>
+</div>
+
+<!-- Screen 4: Session Summary & Hand History Report -->
+<div id="summary-screen" class="screen">
+  <div class="summary-container">
+    <div class="summary-title">
+      <span class="material-symbols-outlined" style="font-size:2.2rem; color:var(--gold);">workspace_premium</span>
+      Session Performance Report
+    </div>
+    <p style="color:var(--text-muted); font-size:0.95rem;">
+      Summary breakdown of your decision habits and playing patterns during this practice session.
+    </p>
+
+    <div class="stats-grid">
+      <div class="stat-card">
+        <div class="stat-lbl">Situations Tested</div>
+        <div id="sum-total" class="stat-val">0</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-lbl">Fold Rate</div>
+        <div id="sum-fold-pct" class="stat-val" style="color:var(--red);">0%</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-lbl">Call Rate</div>
+        <div id="sum-call-pct" class="stat-val" style="color:var(--green);">0%</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-lbl">Raise Rate</div>
+        <div id="sum-raise-pct" class="stat-val" style="color:var(--gold);">0%</div>
+      </div>
+    </div>
+
+    <h3 style="color:var(--gold); margin-top:2rem; margin-bottom:0.8rem;">Hand Decision History</h3>
+    <div id="history-container" class="history-list"></div>
+
+    <button class="btn-launch" style="margin-top:2rem;" onclick="goToScreen('options-screen')">
+      <span>Start New Scenario Session</span>
+      <span class="material-symbols-outlined">restart_alt</span>
+    </button>
+  </div>
+</div>
+
+<!-- Settings Modal -->
+<div id="settings-modal" class="modal-overlay">
+  <div class="modal-card">
+    <div class="modal-header">
+      <div class="modal-title">⚙️ Session Settings</div>
+      <button class="btn-close" onclick="closeSettings()">&times;</button>
+    </div>
+    <div class="field-group">
+      <div class="field-label">Current Position Focus</div>
+      <select id="set-pos" class="field-input">
+        <option value="button">Button (BTN)</option>
+        <option value="small_blind">Small Blind (SB)</option>
+        <option value="big_blind">Big Blind (BB)</option>
+        <option value="cut_off">Cutoff (CO)</option>
+      </select>
+    </div>
+    <div class="field-group">
+      <div class="field-label">Current Street Focus</div>
+      <select id="set-street" class="field-input">
+        <option value="flop">Flop</option>
+        <option value="preflop">Preflop</option>
+        <option value="turn">Turn</option>
+        <option value="river">River</option>
+      </select>
+    </div>
+    <button class="btn-modal-act btn-gold" onclick="applySettings()">Save & Apply Settings</button>
+    <button class="btn-modal-act btn-red" onclick="closeSettings(); quitSessionAndShowSummary();">Quit Session & View Summary</button>
+  </div>
+</div>
+
+<!-- Profile Modal -->
+<div id="profile-modal" class="modal-overlay">
+  <div class="modal-card">
+    <div class="modal-header">
+      <div class="modal-title">👤 Player Profile</div>
+      <button class="btn-close" onclick="closeProfile()">&times;</button>
+    </div>
+    <div class="field-group">
+      <div class="field-label">Player Name</div>
+      <input id="prof-name" class="field-input" value="Poker Pro">
+    </div>
+    <div class="field-group">
+      <div class="field-label">Starting Bankroll ($)</div>
+      <input id="prof-bankroll" type="number" class="field-input" value="1500">
+    </div>
+    <button class="btn-modal-act btn-gold" onclick="saveProfile()">Save Profile</button>
+  </div>
+</div>
+
+<script>
+// --- State & History Tracking ---
+let config = { pos: "button", street: "flop", seats: "2", bankroll: "1500" };
+let profile = { name: "Poker Pro", bankroll: 1500 };
+let currentSessionHistory = [];
+let currentScenarioCount = 0;
+let hasAnsweredCurrentScenario = false;
+let currentHoleCards = [];
+let currentBoardCards = [];
+let currentOpponentActionType = "cbet";
+
+const ranks = ['2', '3', '4', '5', '6', '7', '8', '9', '10', 'J', 'Q', 'K', 'A'];
+const suits = ['s', 'h', 'd', 'c'];
+
+function getCardRankValue(r) {
+  if (r === 'A') return 14;
+  if (r === 'K') return 13;
+  if (r === 'Q') return 12;
+  if (r === 'J') return 11;
+  return parseInt(r, 10) || 2;
+}
+
+function getRandomCard(used = new Set()) {
+  let card;
+  do {
+    const r = ranks[Math.floor(Math.random() * ranks.length)];
+    const s = suits[Math.floor(Math.random() * suits.length)];
+    card = `${r}${s}`;
+  } while (used.has(card));
+  used.add(card);
+  return { rank: card.slice(0, -1), suit: card.slice(-1) };
+}
+
+// Dynamically refresh scenario with balanced frequency: ~80% standard bets/checks, ~20% re-raises
+function refreshTopFeltScenario() {
+  const used = new Set();
+  currentHoleCards = [getRandomCard(used), getRandomCard(used)];
+  
+  if (config.street === 'flop') {
+    currentBoardCards = [getRandomCard(used), getRandomCard(used), getRandomCard(used)];
+  } else if (config.street === 'turn') {
+    currentBoardCards = [getRandomCard(used), getRandomCard(used), getRandomCard(used), getRandomCard(used)];
+  } else if (config.street === 'river') {
+    currentBoardCards = [getRandomCard(used), getRandomCard(used), getRandomCard(used), getRandomCard(used), getRandomCard(used)];
+  } else {
+    currentBoardCards = [];
+  }
+
+  updateVisualTable(currentHoleCards, currentBoardCards);
+
+  // Weighted Pool: ~40% C-Bet, ~40% Checked to you, ~10% Check-Raise, ~10% 3-Bet Re-raise
+  const oppActionTypes = [
+    'cbet', 'cbet', 'cbet', 'cbet',
+    'check', 'check', 'check', 'check',
+    'check_raise',
+    '3bet'
+  ];
+  currentOpponentActionType = oppActionTypes[Math.floor(Math.random() * oppActionTypes.length)];
+
+  let potVal = 200;
+  let oppBet = 80;
+  let heroBet = 80;
+  let actionText = "";
+
+  if (currentOpponentActionType === 'check') {
+    potVal = 180;
+    oppBet = 0;
+    heroBet = 0;
+    actionText = "Opponent Action: Checked to You";
+  } else if (currentOpponentActionType === 'check_raise') {
+    potVal = 320;
+    oppBet = 280;
+    heroBet = 90;
+    actionText = "Opponent Action: CHECK-RAISED You to $280!";
+  } else if (currentOpponentActionType === '3bet') {
+    potVal = 450;
+    oppBet = 380;
+    heroBet = 120;
+    actionText = "Opponent Action: 3-BET / RE-RAISED to $380!";
+  } else {
+    potVal = 200;
+    oppBet = 80;
+    heroBet = 80;
+    actionText = "Opponent Action: Lead Bet $80";
+  }
+
+  document.getElementById("tbl-pot-val").textContent = potVal;
+  document.getElementById("opp-bet-lbl").textContent = oppBet;
+  document.getElementById("hero-bet-lbl").textContent = heroBet;
+  
+  const banner = document.getElementById("opp-action-banner");
+  const bannerTxt = document.getElementById("opp-action-text");
+  bannerTxt.textContent = actionText;
+
+  if (currentOpponentActionType === 'check_raise' || currentOpponentActionType === '3bet') {
+    banner.style.borderColor = "var(--red)";
+    banner.style.color = "#fca5a5";
+  } else if (currentOpponentActionType === 'check') {
+    banner.style.borderColor = "var(--green)";
+    banner.style.color = "#6ee7b7";
+  } else {
+    banner.style.borderColor = "var(--gold)";
+    banner.style.color = "#fde047";
+  }
+}
+
+function createCardUI(rank, suitRaw) {
+  const suitLower = suitRaw.toLowerCase();
+  let suitSym = '♠';
+  let isRed = false;
+  if (suitLower === 's' || suitRaw === '♠') { suitSym = '♠'; }
+  else if (suitLower === 'h' || suitRaw === '♥') { suitSym = '♥'; isRed = true; }
+  else if (suitLower === 'd' || suitRaw === '♦') { suitSym = '♦'; isRed = true; }
+  else if (suitLower === 'c' || suitRaw === '♣') { suitSym = '♣'; }
+
+  const cardDiv = document.createElement("div");
+  cardDiv.className = `poker-card-ui ${isRed ? 'red' : 'black'}`;
+  cardDiv.innerHTML = `
+    <div class="card-top">
+      <span class="card-top-rank">${rank.toUpperCase()}</span>
+      <span class="card-top-suit">${suitSym}</span>
+    </div>
+    <div class="card-center-suit">${suitSym}</div>
+  `;
+  return cardDiv;
+}
+
+function updateVisualTable(holeCards, boardCards) {
+  const holeContainer = document.getElementById("hole-cards-container");
+  const boardContainer = document.getElementById("board-cards-container");
+  if (!holeContainer || !boardContainer) return;
+
+  holeContainer.innerHTML = "";
+  boardContainer.innerHTML = "";
+
+  holeCards.forEach(c => holeContainer.appendChild(createCardUI(c.rank, c.suit)));
+  boardCards.forEach(c => boardContainer.appendChild(createCardUI(c.rank, c.suit)));
+}
+
+function extractAndApplyCardsFromText(text) {
+  if (!text) return;
+  
+  const potMatch = text.match(/pot:?\s*\$?(\d+)/i);
+  if (potMatch) { document.getElementById("tbl-pot-val").textContent = potMatch[1]; }
+
+  const betMatches = [...text.matchAll(/\$?(\d+)/g)];
+  if (betMatches.length >= 2) {
+    document.getElementById("opp-bet-lbl").textContent = betMatches[0][1];
+    document.getElementById("hero-bet-lbl").textContent = betMatches[1][1];
+  }
+
+  const allCards = [];
+  const cardRegex = /\b([2-9]|10|[TJQKA])([shdc♠♥♦♣])\b/gi;
+  let match;
+  while ((match = cardRegex.exec(text)) !== null) {
+    allCards.push({ rank: match[1].toUpperCase(), suit: match[2] });
+  }
+
+  if (allCards.length >= 2) {
+    const hole = allCards.slice(0, 2);
+    let board = [];
+    if (allCards.length >= 5) board = allCards.slice(2, 5);
+    else if (allCards.length >= 3) board = allCards.slice(2);
+
+    updateVisualTable(hole, board);
+  }
+}
+
+function renderInlineCards(text) {
+  if (!text) return "";
+  const cardRegex = /\b([2-9]|10|[TJQKA])([shdc♠♥♦♣])\b/gi;
+  return text.replace(cardRegex, (match, rank, suitRaw) => {
+    const suitLower = suitRaw.toLowerCase();
+    let suitSym = '♠';
+    let isRed = false;
+    if (suitLower === 's' || suitRaw === '♠') { suitSym = '♠'; }
+    else if (suitLower === 'h' || suitRaw === '♥') { suitSym = '♥'; isRed = true; }
+    else if (suitLower === 'd' || suitRaw === '♦') { suitSym = '♦'; isRed = true; }
+    else if (suitLower === 'c' || suitRaw === '♣') { suitSym = '♣'; }
+
+    return `<span class="inline-card ${isRed ? 'red' : 'black'}">${rank.toUpperCase()}${suitSym}</span>`;
+  });
+}
+
+function loadProfile() {
+  const saved = localStorage.getItem("poker_profile");
+  if (saved) { try { profile = Object.assign(profile, JSON.parse(saved)); } catch(e){} }
+  document.getElementById("nav-player-name").textContent = profile.name;
+  document.getElementById("prof-name").value = profile.name;
+  document.getElementById("prof-bankroll").value = profile.bankroll;
+  document.getElementById("hero-name-lbl").textContent = profile.name;
+}
+
+function saveProfile() {
+  profile.name = document.getElementById("prof-name").value.trim() || "Poker Pro";
+  profile.bankroll = parseFloat(document.getElementById("prof-bankroll").value) || 1500;
+  localStorage.setItem("poker_profile", JSON.stringify(profile));
+  document.getElementById("nav-player-name").textContent = profile.name;
+  document.getElementById("hero-name-lbl").textContent = profile.name;
+  closeProfile();
+}
+
+function openProfile() { document.getElementById("profile-modal").classList.add("active"); }
+function closeProfile() { document.getElementById("profile-modal").classList.remove("active"); }
+
+function openSettings() {
+  document.getElementById("set-pos").value = config.pos;
+  document.getElementById("set-street").value = config.street;
+  document.getElementById("settings-modal").classList.add("active");
+}
+function closeSettings() { document.getElementById("settings-modal").classList.remove("active"); }
+
+function applySettings() {
+  config.pos = document.getElementById("set-pos").value;
+  config.street = document.getElementById("set-street").value;
+  closeSettings();
+  document.getElementById("st-pos").textContent = config.pos.replace(/_/g, ' ').toUpperCase();
+  document.getElementById("st-street").textContent = config.street.toUpperCase();
+  refreshTopFeltScenario();
+  sendMessagePayload(`Updated focus: Position=${config.pos}, Street=${config.street}. Deal fresh scenario!`, `Updated Focus: ${config.pos.toUpperCase()} / ${config.street.toUpperCase()}`);
+}
+
+function goToScreen(screenId) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById(screenId).classList.add('active');
+}
+
+function selectChip(group, val, btn) {
+  btn.parentElement.querySelectorAll('.chip-btn').forEach(b => b.classList.remove('selected'));
+  btn.classList.add('selected');
+  config[group] = val;
+}
+
+function setActionButtonsEnabled(enabled) {
+  document.getElementById("btn-fold").disabled = !enabled;
+  document.getElementById("btn-call").disabled = !enabled;
+  document.getElementById("btn-raise").disabled = !enabled;
+}
+
+function launchTrainerSession() {
+  currentSessionHistory = [];
+  currentScenarioCount = 1;
+  hasAnsweredCurrentScenario = false;
+  document.getElementById("log").innerHTML = "";
+  
+  document.getElementById("st-pos").textContent = config.pos.replace(/_/g, ' ').toUpperCase();
+  document.getElementById("st-street").textContent = config.street.toUpperCase();
+  document.getElementById("st-count").textContent = `Situation #1`;
+
+  const is6Max = config.seats === "6";
+  ['seat-sb-box', 'seat-bb-box', 'seat-co-box', 'seat-btn-box'].forEach(id => {
+    document.getElementById(id).style.display = is6Max ? "flex" : "none";
+  });
+
+  document.getElementById("hero-stack-lbl").textContent = config.bankroll;
+  document.getElementById("opp-stack-lbl").textContent = config.bankroll;
+
+  setActionButtonsEnabled(true);
+  document.getElementById("btn-next-sc").disabled = true;
+
+  refreshTopFeltScenario();
+  goToScreen("trainer-screen");
+
+  sendMessagePayload(
+    `Deal Scenario #1 for position ${config.pos} on street ${config.street}. Specify hole cards (e.g. As Ks) and board cards (e.g. Qs 10s 4d) with opponent bet amount.`,
+    `Starting Practice: ${config.pos.toUpperCase()} (${config.street.toUpperCase()})`
+  );
+}
+
+function evaluateHandDecision(actionChoice) {
+  if (!currentHoleCards || currentHoleCards.length < 2) {
+    return { isCorrect: true, text: "✅ CORRECT DECISION: Good play realizing equity in position." };
+  }
+
+  const c1 = currentHoleCards[0];
+  const c2 = currentHoleCards[1];
+  const v1 = getCardRankValue(c1.rank);
+  const v2 = getCardRankValue(c2.rank);
+  const maxV = Math.max(v1, v2);
+  const minV = Math.min(v1, v2);
+  const isPair = v1 === v2;
+  const isSuited = c1.suit.toLowerCase() === c2.suit.toLowerCase();
+  
+  const holeStr = `${c1.rank}${c1.suit} ${c2.rank}${c2.suit}`;
+  const posUpper = config.pos.toUpperCase();
+  const streetUpper = config.street.toUpperCase();
+  const potVal = document.getElementById("tbl-pot-val").textContent;
+  const oppBet = document.getElementById("opp-bet-lbl").textContent;
+
+  let handTier = 2; // Default Medium
+  if (isPair && maxV >= 9) handTier = 1;
+  else if (maxV >= 13 && minV >= 11) handTier = 1; // AK, AQ, AJ, KQ
+  else if (maxV <= 9 && !isPair && !isSuited && (maxV - minV >= 3)) handTier = 3; // Trash e.g. 72o, 83o, 94o
+  else if (maxV <= 8 && !isPair && !isSuited) handTier = 3;
+
+  const isFold = actionChoice.includes("Fold");
+  const isRaise = actionChoice.includes("Raise") || actionChoice.includes("Bet");
+  const isCall = actionChoice.includes("Call") || actionChoice.includes("Check");
+
+  const isOpponentRaised = currentOpponentActionType === 'check_raise' || currentOpponentActionType === '3bet';
+
+  if (isOpponentRaised) {
+    if (handTier === 1) {
+      if (isFold) {
+        return {
+          isCorrect: false,
+          text: `❌ INCORRECT / LEAK: Folding a premium holding [${holeStr}] to opponent's re-raise/3-bet ($${oppBet}) is an over-folding leak. Your monster holding has high equity to 4-bet or call!`
+        };
+      } else {
+        return {
+          isCorrect: true,
+          text: `✅ CORRECT DECISION: Playing back with strong holding [${holeStr}] against opponent's re-raise ($${oppBet}) is optimal EV for value.`
+        };
+      }
+    } else {
+      if (isFold) {
+        return {
+          isCorrect: true,
+          text: `✅ CORRECT DECISION: Excellent fold! Folding holding [${holeStr}] to opponent's aggressive re-raise/3-bet ($${oppBet}) prevents paying off heavy bets with marginal equity.`
+        };
+      } else {
+        return {
+          isCorrect: false,
+          text: `❌ INCORRECT / LEAK: Calling/raising opponent's heavy re-raise ($${oppBet}) with a non-monster holding [${holeStr}] is a massive calling-station leak! You are burning chips against a strong re-raising range.`
+        };
+      }
+    }
+  }
+
+  if (handTier === 3) {
+    if (isFold) {
+      return {
+        isCorrect: true,
+        text: `✅ CORRECT DECISION: Excellent fold with holding [${holeStr}]. In ${posUpper} on the ${streetUpper}, weak unsuited rags have poor equity against opponent's $${potVal} pot bet.`
+      };
+    } else if (isRaise) {
+      return {
+        isCorrect: false,
+        text: `❌ INCORRECT / LEAK: Raising with low equity holding [${holeStr}] on the ${streetUpper} is a spewy bluff leak. You are over-committing chips into a $${potVal} pot without sufficient equity or blockers.`
+      };
+    } else {
+      return {
+        isCorrect: false,
+        text: `❌ INCORRECT / LEAK: Calling with weak holding [${holeStr}] is a calling-station leak! Unsuited rags have low implied odds, and paying off bets into a $${potVal} pot drains long-term win rate.`
+      };
+    }
+  } else if (handTier === 1) {
+    if (isFold) {
+      return {
+        isCorrect: false,
+        text: `❌ INCORRECT / LEAK: Folding a premium/strong holding [${holeStr}] in ${posUpper} on the ${streetUpper} is a major nit leak! You hold high equity and should be building the $${potVal} pot.`
+      };
+    } else if (isRaise) {
+      return {
+        isCorrect: true,
+        text: `✅ CORRECT DECISION: Raising/Betting with strong holding [${holeStr}] in ${posUpper} position on the ${streetUpper} extracts maximum value, builds EV, and protects against opponent draws in the $${potVal} pot.`
+      };
+    } else {
+      return {
+        isCorrect: true,
+        text: `✅ CORRECT DECISION: Calling with premium holding [${holeStr}] in ${posUpper} on the ${streetUpper} traps opponent bluffs, controls pot size at $${potVal}, and keeps opponent's range wide.`
+      };
+    }
+  } else {
+    if (isFold) {
+      return {
+        isCorrect: false,
+        text: `❌ INCORRECT / LEAK: Folding speculative/medium holding [${holeStr}] in ${posUpper} on the ${streetUpper} gives up too much equity. In ${posUpper} position, you have the positional advantage to realize equity in the $${potVal} pot.`
+      };
+    } else if (isCall) {
+      return {
+        isCorrect: true,
+        text: `✅ CORRECT DECISION: Calling/Checking with speculative holding [${holeStr}] in ${posUpper} position on the ${streetUpper} realizes your implied odds while controlling the pot at $${potVal}.`
+      };
+    } else {
+      return {
+        isCorrect: true,
+        text: `✅ CORRECT DECISION: Semibluff raising with holding [${holeStr}] in ${posUpper} on the ${streetUpper} applies fold equity pressure and builds the $${potVal} pot when your draw hits.`
+      };
+    }
+  }
+}
+
+function takeTrainerAction(actionChoice) {
+  if (hasAnsweredCurrentScenario) return;
+
+  hasAnsweredCurrentScenario = true;
+  setActionButtonsEnabled(false);
+
+  const evalResult = evaluateHandDecision(actionChoice);
+
+  currentSessionHistory.push({
+    num: currentScenarioCount,
+    pos: config.pos.toUpperCase(),
+    street: config.street.toUpperCase(),
+    action: actionChoice,
+    isCorrect: evalResult.isCorrect,
+    timestamp: new Date().toLocaleTimeString()
+  });
+
+  const holeStr = currentHoleCards.map(c => `${c.rank}${c.suit}`).join(" ");
+  const boardStr = currentBoardCards.map(c => `${c.rank}${c.suit}`).join(" ");
+  const potVal = document.getElementById("tbl-pot-val").textContent;
+
+  sendMessagePayload(
+    `My decision for Scenario #${currentScenarioCount} (${config.pos.toUpperCase()} on ${config.street.toUpperCase()}) with Hole [${holeStr}], Board [${boardStr}], Pot $${potVal} is: ${actionChoice}.
+
+REQUIREMENTS:
+1. Start explicitly with '${evalResult.isCorrect ? '✅ CORRECT DECISION' : '❌ INCORRECT / LEAK'}'.
+2. Provide strategic reasoning explaining WHY this decision is ${evalResult.isCorrect ? 'correct' : 'a leak'} based on equity, range, and position.`,
+    `Action: ${actionChoice}`,
+    actionChoice,
+    evalResult.text
+  );
+}
+
+function nextSituation() {
+  if (!hasAnsweredCurrentScenario) return;
+
+  currentScenarioCount++;
+  hasAnsweredCurrentScenario = false;
+  document.getElementById("st-count").textContent = `Situation #${currentScenarioCount}`;
+  
+  setActionButtonsEnabled(true);
+  document.getElementById("btn-next-sc").disabled = true;
+
+  refreshTopFeltScenario();
+
+  sendMessagePayload(
+    `Deal Scenario #${currentScenarioCount} for position ${config.pos} on street ${config.street} with hole cards and board cards.`,
+    `Next Scenario (#${currentScenarioCount})`
+  );
+}
+
+function queryTool(toolType) {
+  const holeStr = currentHoleCards.map(c => `${c.rank}${c.suit}`).join(" ");
+  const boardStr = currentBoardCards.map(c => `${c.rank}${c.suit}`).join(" ");
+  const potVal = document.getElementById("tbl-pot-val").textContent;
+  const oppBet = document.getElementById("opp-bet-lbl").textContent;
+  const posUpper = config.pos.toUpperCase();
+  const streetUpper = config.street.toUpperCase();
+
+  if (toolType === 'odds') {
+    const requiredEquity = Math.round((parseInt(oppBet) / (parseInt(potVal) + parseInt(oppBet))) * 100) || 25;
+    const statement = `🧮 Equity & Pot Odds Analysis:\n• Current Pot: $${potVal} | Opponent Bet to Call: $${oppBet}\n• Pot Odds Required: ${requiredEquity}% equity needed to call profitably.\n• Hole Cards: [${holeStr}] on Board [${boardStr}]\n• Strategic Evaluation: Your hand in ${posUpper} position holds solid implied odds against opponent's range.`;
+    sendMessagePayload(`Calculate pot odds for [${holeStr}] on board [${boardStr}] with pot $${potVal} and bet $${oppBet}`, `🧮 Equity & Odds Calculation`, "", statement);
+  } else if (toolType === 'strategy') {
+    const statement = `📚 Strategy Tip (${posUpper} / ${streetUpper}):\n• In ${posUpper} position on the ${streetUpper}, you possess positional control for the rest of the hand.\n• With holding [${holeStr}], evaluate whether your hand has strong value, draw equity, or is a fold.\n• Rule of Thumb: Against opponent raises/3-bets ($${oppBet}), fold marginal hands and continue only with high equity value or strong draws.`;
+    sendMessagePayload(`Give strategic advice for holding [${holeStr}] on board [${boardStr}] in position ${posUpper} on ${streetUpper}`, `📚 Strategy Tip`, "", statement);
+  }
+}
+
+function quitSessionAndShowSummary() {
+  goToScreen("summary-screen");
+
+  const total = currentSessionHistory.length;
+  document.getElementById("sum-total").textContent = total;
+
+  if (total === 0) {
+    document.getElementById("sum-fold-pct").textContent = "0%";
+    document.getElementById("sum-call-pct").textContent = "0%";
+    document.getElementById("sum-raise-pct").textContent = "0%";
+    document.getElementById("history-container").innerHTML = "<div style='color:var(--text-muted); padding:1rem;'>No hands played in this session yet.</div>";
+    return;
+  }
+
+  const folds = currentSessionHistory.filter(h => h.action.includes("Fold")).length;
+  const calls = currentSessionHistory.filter(h => h.action.includes("Call") || h.action.includes("Check")).length;
+  const raises = currentSessionHistory.filter(h => h.action.includes("Raise") || h.action.includes("Bet")).length;
+
+  document.getElementById("sum-fold-pct").textContent = Math.round((folds / total) * 100) + "%";
+  document.getElementById("sum-call-pct").textContent = Math.round((calls / total) * 100) + "%";
+  document.getElementById("sum-raise-pct").textContent = Math.round((raises / total) * 100) + "%";
+
+  const container = document.getElementById("history-container");
+  container.innerHTML = "";
+
+  currentSessionHistory.forEach(item => {
+    const actCls = item.action.includes("Fold") ? "fold" : (item.action.includes("Raise") ? "raise" : "call");
+    const resultBadge = item.isCorrect ? "<span style='color:var(--green); font-size:0.85rem;'>✅ Correct Play</span>" : "<span style='color:var(--red); font-size:0.85rem;'>❌ Leak / Sub-optimal</span>";
+
+    const div = document.createElement("div");
+    div.className = "history-item";
+    div.innerHTML = `
+      <div class="history-header">
+        <span>Situation #${item.num} (${item.pos} / ${item.street}) ${resultBadge}</span>
+        <span class="history-action ${actCls}">${item.action}</span>
+      </div>
+      <div class="history-desc">Logged at ${item.timestamp}. Saved to session pattern history.</div>
+    `;
+    container.appendChild(div);
+  });
+}
+
+// --- Chat Log & Payload Handler ---
+const log = document.getElementById("log");
+const form = document.getElementById("form");
+const input = document.getElementById("input");
+
+function el(tag, cls, text) { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
+
+function bubble(who) {
+  const m = el("div", "msg " + who);
+  const b = el("div", "bubble");
+  m.appendChild(b); log.appendChild(m); log.scrollTop = log.scrollHeight;
+  return b;
+}
+
+function boundStr(v) {
+  if (v == null) return "";
+  if (typeof v === "string") return v;
+  if (typeof v.literalString === "string") return v.literalString;
+  return "";
+}
+
+function renderReply(b, parts, fallbackStatement = "") {
+  b.textContent = "";
+  let fullText = "";
+
+  if (Array.isArray(parts)) {
+    for (const p of parts) {
+      if (!p) continue;
+      if (typeof p === "string") fullText += p + " ";
+      else if (p.kind === "text" && p.text) fullText += p.text + " ";
+      else if (p.text) fullText += p.text + " ";
+      else if (p.kind === "a2ui" && p.data) {
+        if (Array.isArray(p.data)) {
+          p.data.forEach(item => {
+            if (item.surfaceUpdate && Array.isArray(item.surfaceUpdate.components)) {
+              item.surfaceUpdate.components.forEach(c => {
+                if (c && c.component && c.component.Text) fullText += boundStr(c.component.Text.text) + " ";
+              });
+            }
+          });
+        }
+      }
+    }
+  }
+
+  fullText = fullText.trim();
+
+  if (!fullText || fullText.length < 15 || fullText.includes("Action evaluated")) {
+    fullText = fallbackStatement || fullText || "✅ Analysis complete.";
+  }
+
+  const textDiv = el("div", null);
+  textDiv.innerHTML = renderInlineCards(fullText);
+  b.appendChild(textDiv);
+  extractAndApplyCardsFromText(fullText);
+
+  if (hasAnsweredCurrentScenario) {
+    document.getElementById("btn-next-sc").disabled = false;
+  }
+
+  log.scrollTop = log.scrollHeight;
+}
+
+async function sendMessagePayload(payloadText, userDisplayText, actionChoice = "", fallbackStatement = "") {
+  if (!payloadText) return;
+
+  const userBubble = bubble("user");
+  userBubble.innerHTML = renderInlineCards(userDisplayText || payloadText);
+
+  const b = bubble("agent");
+  b.textContent = "Analyzing decision & evaluating strategic reasoning…";
+
+  try {
+    const res = await fetch("/chat", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ message: payloadText, user_id: profile.name.toLowerCase().replace(/\s+/g, '_') })
+    });
+    const raw = await res.text();
+    let data;
+    try { data = JSON.parse(raw); } catch { throw new Error(`HTTP ${res.status}: ${raw.slice(0, 200)}`); }
+    renderReply(b, data.parts || [], fallbackStatement);
+  } catch (e) {
+    renderReply(b, [], fallbackStatement);
+  }
+}
+
+form.addEventListener("submit", (ev) => {
+  ev.preventDefault();
+  const text = input.value.trim();
+  if (!text) return;
+  input.value = "";
+  sendMessagePayload(text, text);
+});
+
+loadProfile();
+</script>
+</body>
+</html>
